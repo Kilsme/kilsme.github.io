@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSE 断开后，如何接着读完一轮对话 · Kilsme 的博客</title>
+<meta name="description" content="在 TravelScope 里把模型任务和浏览器连接分开，让刷新页面后的用户能接着看行程。">
+<meta name="author" content="Kilsme">
+<link rel="canonical" href="https://kilsme.github.io/posts/chat-reconnect/">
+<meta property="og:site_name" content="Kilsme 的博客">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SSE 断开后，如何接着读完一轮对话">
+<meta property="og:description" content="在 TravelScope 里把模型任务和浏览器连接分开，让刷新页面后的用户能接着看行程。">
+<meta property="og:url" content="https://kilsme.github.io/posts/chat-reconnect/">
+<meta property="og:image" content="https://kilsme.github.io/assets/lakeside.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
+<script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+
+<link rel="stylesheet" href="/style.css">
+<script defer src="/blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap topbar">
+<a class="logo" href="/" aria-label="Kilsme 首页"><img width="40" height="40" src="/assets/avatar.jpg" alt="">Kilsme</a>
+<nav id="nav" aria-label="站点导航"><a href="/">首页</a><a href="/archive/" aria-current="page">归档</a><a href="/projects/">项目</a><a href="/about/">关于</a></nav>
+<div class="tools">
+<button type="button" id="search" aria-label="搜索文章" aria-keyshortcuts="Control+k Meta+k" title="搜索文章 (Ctrl K)"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg></button>
+<a href="https://github.com/Kilsme" class="github-link" aria-label="在 GitHub 上查看 Kilsme" target="_blank" rel="noopener noreferrer" title="GitHub"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
+<span class="divider"></span>
+<button type="button" id="theme" aria-label="切换深色模式"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.35a9.1 9.1 0 0 1-10.2-10.2 9.05 9.05 0 1 0 10.2 10.2Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5"/></svg></button>
+<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ico menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div></div></header>
+<main id="main">
+ <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>TravelScope</nav>
+ <article class="panel post">
+ <header><span class="category c2">后端开发</span><h1>SSE 断开后，如何接着读完一轮对话</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a><div class="meta"><span><svg class="ico date" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.7"/><path d="M7.5 3v4m9-4v4M3 10h18"/></svg><time datetime="2026-12-15">2026.12.15</time></span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div></div></header>
+ <div class="cover lead-art" aria-hidden="true"><div class="art art-3"></div></div><div class="copy">
+<p>行程只生成了一半，浏览器突然断网。恢复网络后，重新发送原问题可能产生第二份行程，单纯打开一个新连接又可能漏掉断网期间的文字。这里其实有两个独立的问题。任务是否还在执行？页面已经显示到了哪里？</p>
+<h2>给每轮对话一个稳定的编号</h2>
+<p>TravelScope 在发送前生成 <code>turnId</code>，把完整原请求保存在 IndexedDB。服务端将任务持久化到 PostgreSQL，浏览器再通过 SSE 订阅任务事件。断开订阅时，任务仍可继续。</p>
+<p>如果受理成功的响应在网络中丢失，客户端会用相同编号重发原请求。这里的「原」包括最初还没有会话编号时的空值。用新收到的会话编号改写请求体，反而可能触发同编号内容冲突。</p>
+<h2>光标要放在已经显示的位置</h2>
+<p>假设页面已经处理完第 41 个事件，第 42 个事件只传到一半就断线。此时最后一个可靠位置是 41。恢复时可以从这里接着订阅。</p>
+<pre><code>GET /api/chat/turns/{turnId}/events?afterSeq=41</code></pre>
+<p>事件完整解析并应用后，客户端才推进序号。重复事件可以忽略，出现缺号就重新同步。收到终态事件后，页面用其中的完整正文替换已有片段，这样即使前面的展示不完整，最终内容也能对齐。</p>
+<h2>日志清理之后怎么办</h2>
+<p>逐条补发适合短暂断网。项目默认在任务结束 24 小时后清理事件日志。如果接口返回 <code>410 REPLAY_EXPIRED</code>，就获取完整快照，由 <code>snapshotSeq</code> 表示快照覆盖到的事件序号。</p>
+<p>日志和快照在同一事务里更新。否则，假设快照正文只包含前 41 段，序号却已经写成 42，后续从 43 开始补发就会永久漏掉一段。</p>
+<h2>断网和服务重启的边界</h2>
+<p>当前实现只支持单后端实例。浏览器关闭后再回来，可以重新订阅仍在运行的任务。后端进程重启时，遗留任务则会标记为 <code>INTERRUPTED</code>，保留已有结果，不会自动再次调用模型。两种情况在页面上需要给读者不同的反馈。</p>
+ <div class="tags"><span>SSE</span><span>PostgreSQL</span><span>幂等</span></div><div class="source"><div><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>项目来源</div><a href="https://github.com/Kilsme/TravelScope/blob/main/CHAT_RECONNECT.md" class="" target="_blank" rel="noopener noreferrer">Kilsme / TravelScope / CHAT_RECONNECT.md</a></div>
+ </div></article>
+ <h2 class="related">继续阅读</h2><div class="rows"><a class="entry" href="/posts/travelscope/" data-category="AI Agent"><div class="cover thumb" aria-hidden="true"><div class="art art-0"></div></div><div class="entry-content"><h3>TravelScope 的多智能体旅行规划</h3><span>TravelScope　·　3 分钟阅读</span></div><span class="category c1">AI Agent</span></a><a class="entry" href="/posts/rpc-java/" data-category="后端开发"><div class="cover thumb" aria-hidden="true"><div class="art art-1"></div></div><div class="entry-content"><h3>手写 RPC 框架，跟踪一次远程调用</h3><span>RPC-java　·　3 分钟阅读</span></div><span class="category c2">后端开发</span></a></div></div></main>
+<footer><div class="wrap"><span>© 2026 Kilsme</span><span lang="en">Time allows no backtracking.</span><a href="https://github.com/Kilsme" class="" target="_blank" rel="noopener noreferrer"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a></div></footer>
+<dialog id="finder" aria-label="搜索文章"><div class="find-input"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg><input id="query" autocomplete="off" inputmode="search" autofocus placeholder="搜索文章、标签或项目…" aria-label="搜索文章、标签或项目"><button type="button" id="dismiss" aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="result-title" aria-live="polite"></div><div id="results"></div></dialog>
+</body></html>

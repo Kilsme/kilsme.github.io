@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kilsme 的博客</title>
+<meta name="description" content="记录后端开发、AI Agent 和开源项目的学习笔记。分享 TravelScope、RPC-java 与 Go 的实践。">
+<meta name="author" content="Kilsme">
+<link rel="canonical" href="https://kilsme.github.io/">
+<meta property="og:site_name" content="Kilsme 的博客">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kilsme 的博客">
+<meta property="og:description" content="记录后端开发、AI Agent 和开源项目的学习笔记。分享 TravelScope、RPC-java 与 Go 的实践。">
+<meta property="og:url" content="https://kilsme.github.io/">
+<meta property="og:image" content="https://kilsme.github.io/assets/lakeside.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
+<script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<link rel="preload" href="/assets/jersey.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/assets/lakeside.webp" as="image">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap topbar">
+<a class="logo" href="/" aria-label="Kilsme 首页"><img width="40" height="40" src="/assets/avatar.jpg" alt="">Kilsme</a>
+<nav id="nav" aria-label="站点导航"><a href="/" aria-current="page">首页</a><a href="/archive/">归档</a><a href="/projects/">项目</a><a href="/about/">关于</a></nav>
+<div class="tools">
+<button type="button" id="search" aria-label="搜索文章" aria-keyshortcuts="Control+k Meta+k" title="搜索文章 (Ctrl K)"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg></button>
+<a href="https://github.com/Kilsme" class="github-link" aria-label="在 GitHub 上查看 Kilsme" target="_blank" rel="noopener noreferrer" title="GitHub"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
+<span class="divider"></span>
+<button type="button" id="theme" aria-label="切换深色模式"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.35a9.1 9.1 0 0 1-10.2-10.2 9.05 9.05 0 1 0 10.2 10.2Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5"/></svg></button>
+<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ico menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div></div></header>
+<main id="main">
+<section class="hero">
+<img class="hero-art" alt="" src="/assets/lakeside.webp" width="2172" height="724" fetchpriority="high">
+<div class="wrap intro">
+<h1 lang="en">Hi, I'm Kilsme<svg class="spark" viewBox="0 0 50 46" shape-rendering="crispEdges" aria-hidden="true"><defs><path id="star" d="M11 0h4v7h3v3h7v5h-7v3h-3v7h-4v-7H8v-3H1v-5h7V7h3z"/></defs><g fill="#ffd64d" stroke="#9d611c" stroke-width="1.6" stroke-linejoin="round"><use href="#star" x="3" y="9"/><use href="#star" transform="translate(30 1) scale(.61)"/></g><path fill="white" d="M15 17h2v4h-4v-2h2zM34 28h3v5h5v3h-5v6h-3v-6h-5v-3h5z"/></svg></h1>
+<p class="signature" lang="en">Time allows no backtracking.<span aria-hidden="true"></span></p>
+<p class="bio">记录后端开发、AI Agent 与开源实践。</p>
+</div>
+</section>
+<section class="wrap articles" aria-labelledby="latest">
+<div class="section-head"><h2 id="latest"><svg class="pixel-book" viewBox="0 0 32 28" fill="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#18366b" d="M0 5h4V2h8v2h3v2h2V4h3V2h8v3h4v19H20v2h-8v-2H0z"/><path fill="#368aff" d="M2 7h28v15h-9v1h-3v1h-4v-1h-3v-1H2z"/><path fill="#fff" d="M5 4h6v1h2v1h2v15h-2v-2H5zm22 0h-6v1h-2v1h-2v15h2v-2h8z"/><path fill="#bedffe" d="M7 8h5v2H7zm0 4h6v2H7zm13-4h5v2h-5zm-1 4h6v2h-6z"/><path fill="#ffae5c" d="M22 3h3v7h-1V9h-1v1h-1z"/></svg>最新文章</h2><div class="filters" role="group" aria-label="筛选文章"><button type="button" data-filter="全部" aria-pressed="true">全部</button><button type="button" data-filter="AI Agent" aria-pressed="false">AI Agent</button><button type="button" data-filter="后端开发" aria-pressed="false">后端开发</button><button type="button" data-filter="学习笔记" aria-pressed="false">学习笔记</button></div></div>
+<div class="grid"><article data-category="AI Agent"><a class="card" href="/posts/travelscope/">
+<div class="cover " aria-hidden="true"><div class="art art-0"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c1">AI Agent</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>TravelScope 的多智能体旅行规划</h3><p>从一句出行需求到一张行程单，哪些决定交给模型，哪些计算交给 Java？</p></div></a></article><article data-category="后端开发"><a class="card" href="/posts/rpc-java/">
+<div class="cover " aria-hidden="true"><div class="art art-1"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c2">后端开发</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>手写 RPC 框架，跟踪一次远程调用</h3><p>跟着一次 add(1, 2) 调用，看动态代理、服务发现和 Netty 如何把结果送回调用方。</p></div></a></article><article data-category="学习笔记"><a class="card" href="/posts/go-slice/">
+<div class="cover " aria-hidden="true"><div class="art art-2"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c3">学习笔记</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>Go 入门笔记：切片背后的数组</h3><p>用三个小实验理解 len、cap 和 append，看看什么时候两个切片会互相影响。</p></div></a></article><article data-category="后端开发"><a class="card" href="/posts/chat-reconnect/">
+<div class="cover " aria-hidden="true"><div class="art art-3"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c2">后端开发</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>SSE 断开后，如何接着读完一轮对话</h3><p>在 TravelScope 里把模型任务和浏览器连接分开，让刷新页面后的用户能接着看行程。</p></div></a></article><article data-category="后端开发"><a class="card" href="/posts/redis-order/">
+<div class="cover " aria-hidden="true"><div class="art art-4"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c2">后端开发</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>抢到优惠券后，订单去哪了？</h3><p>从 Redis 预扣到 RocketMQ 异步下单，沿着一张优惠券梳理库存和订单的状态变化。</p></div></a></article><article data-category="AI Agent"><a class="card" href="/posts/intellirecipe/">
+<div class="cover " aria-hidden="true"><div class="art art-5"></div></div>
+<div class="card-inner"><div class="byline"><span class="category c1">AI Agent</span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div>
+<h3>智能菜谱如何读懂冰箱里的库存</h3><p>把菜谱检索、用户偏好和食材字典串起来，让生成的晚餐建议能落到一份购物清单上。</p></div></a></article></div>
+</section></main>
+<footer><div class="wrap"><span>© 2026 Kilsme</span><span lang="en">Time allows no backtracking.</span><a href="https://github.com/Kilsme" class="" target="_blank" rel="noopener noreferrer"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a></div></footer>
+<dialog id="finder" aria-label="搜索文章"><div class="find-input"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg><input id="query" autocomplete="off" inputmode="search" autofocus placeholder="搜索文章、标签或项目…" aria-label="搜索文章、标签或项目"><button type="button" id="dismiss" aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="result-title" aria-live="polite"></div><div id="results"></div></dialog>
+</body></html>

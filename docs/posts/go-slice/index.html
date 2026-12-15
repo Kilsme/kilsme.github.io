@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go 入门笔记：切片背后的数组 · Kilsme 的博客</title>
+<meta name="description" content="用三个小实验理解 len、cap 和 append，看看什么时候两个切片会互相影响。">
+<meta name="author" content="Kilsme">
+<link rel="canonical" href="https://kilsme.github.io/posts/go-slice/">
+<meta property="og:site_name" content="Kilsme 的博客">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Go 入门笔记：切片背后的数组">
+<meta property="og:description" content="用三个小实验理解 len、cap 和 append，看看什么时候两个切片会互相影响。">
+<meta property="og:url" content="https://kilsme.github.io/posts/go-slice/">
+<meta property="og:image" content="https://kilsme.github.io/assets/lakeside.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
+<script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+
+<link rel="stylesheet" href="/style.css">
+<script defer src="/blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap topbar">
+<a class="logo" href="/" aria-label="Kilsme 首页"><img width="40" height="40" src="/assets/avatar.jpg" alt="">Kilsme</a>
+<nav id="nav" aria-label="站点导航"><a href="/">首页</a><a href="/archive/" aria-current="page">归档</a><a href="/projects/">项目</a><a href="/about/">关于</a></nav>
+<div class="tools">
+<button type="button" id="search" aria-label="搜索文章" aria-keyshortcuts="Control+k Meta+k" title="搜索文章 (Ctrl K)"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg></button>
+<a href="https://github.com/Kilsme" class="github-link" aria-label="在 GitHub 上查看 Kilsme" target="_blank" rel="noopener noreferrer" title="GitHub"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
+<span class="divider"></span>
+<button type="button" id="theme" aria-label="切换深色模式"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.35a9.1 9.1 0 0 1-10.2-10.2 9.05 9.05 0 1 0 10.2 10.2Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5"/></svg></button>
+<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ico menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div></div></header>
+<main id="main">
+ <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>GolangBasic</nav>
+ <article class="panel post">
+ <header><span class="category c3">学习笔记</span><h1>Go 入门笔记：切片背后的数组</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a><div class="meta"><span><svg class="ico date" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.7"/><path d="M7.5 3v4m9-4v4M3 10h18"/></svg><time datetime="2026-12-15">2026.12.15</time></span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div></div></header>
+ <div class="cover lead-art" aria-hidden="true"><div class="art art-2"></div></div><div class="copy">
+<p>读到 <code>tempList[1:2]</code> 时，可以先猜一下结果。数组里明明有四个元素，为什么这个表达式只选中一个？如果往选出来的切片里追加元素，原数组又会发生什么变化？</p>
+<p>下面三个片段都可以放进导入了 <code>fmt</code> 的 <code>main</code> 函数里分别运行。</p>
+<h2>长度和容量从哪里算起</h2>
+<pre><code>letters := [4]string{"a", "b", "c", "d"}
+s := letters[1:2]
+fmt.Println(s, len(s), cap(s))
+// [b] 1 3</code></pre>
+<p>左端下标包含在内，右端下标排除在外，所以切片只有下标 1 对应的 <code>b</code>。这里的容量从 <code>b</code> 所在位置一直算到原数组末尾，依次有 b、c、d 三个位置。</p>
+<p>容量描述底层还有多少空间可用。直接读取 <code>s[1]</code> 依然会越界，因为当前长度只有 1。</p>
+<h2>容量足够时，追加会写回原数组</h2>
+<pre><code>letters := [4]string{"a", "b", "c", "d"}
+s := letters[1:2]
+s = append(s, "x")
+fmt.Println(s)       // [b x]
+fmt.Println(letters) // [a b x d]</code></pre>
+<p>追加一个元素后长度变成 2，原来的容量已经足够。切片沿用原数组，写入的新值恰好覆盖了原来的 <code>c</code>。如果另一个切片也能看到这个位置，它读到的值同样会变成 <code>x</code>。</p>
+<h2>多写一个下标，限制可用容量</h2>
+<pre><code>letters := [4]string{"a", "b", "c", "d"}
+s := letters[1:2:2]
+s = append(s, "x")
+fmt.Println(s)       // [b x]
+fmt.Println(letters) // [a b c d]</code></pre>
+<p>三下标切片的最后一个数字限制容量上界。这里 <code>cap(s)</code> 等于 2 减 1，只剩一个位置。追加时空间不足，Go 会分配新的底层数组，原数组中的 <code>c</code> 得以保留。</p>
+<p>还有一个很容易忽略的细节。限制容量并没有立刻复制元素。在调用 <code>append</code> 之前改写 <code>s[0]</code>，原数组里的 <code>b</code> 仍会跟着变。如果一开始就需要一份独立数据，可以使用 <code>make</code> 创建目标切片，再用 <code>copy</code> 复制。</p>
+ <div class="tags"><span>Go</span><span>切片</span><span>数组</span></div><div class="source"><div><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>项目来源</div><a href="https://github.com/Kilsme/GolangBasic/blob/main/go_study/5.数组，切片，map.go" class="" target="_blank" rel="noopener noreferrer">Kilsme / GolangBasic / 5.数组，切片，map.go</a></div>
+ </div></article>
+ <h2 class="related">继续阅读</h2><div class="rows"><a class="entry" href="/posts/travelscope/" data-category="AI Agent"><div class="cover thumb" aria-hidden="true"><div class="art art-0"></div></div><div class="entry-content"><h3>TravelScope 的多智能体旅行规划</h3><span>TravelScope　·　3 分钟阅读</span></div><span class="category c1">AI Agent</span></a><a class="entry" href="/posts/rpc-java/" data-category="后端开发"><div class="cover thumb" aria-hidden="true"><div class="art art-1"></div></div><div class="entry-content"><h3>手写 RPC 框架，跟踪一次远程调用</h3><span>RPC-java　·　3 分钟阅读</span></div><span class="category c2">后端开发</span></a></div></div></main>
+<footer><div class="wrap"><span>© 2026 Kilsme</span><span lang="en">Time allows no backtracking.</span><a href="https://github.com/Kilsme" class="" target="_blank" rel="noopener noreferrer"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a></div></footer>
+<dialog id="finder" aria-label="搜索文章"><div class="find-input"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg><input id="query" autocomplete="off" inputmode="search" autofocus placeholder="搜索文章、标签或项目…" aria-label="搜索文章、标签或项目"><button type="button" id="dismiss" aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="result-title" aria-live="polite"></div><div id="results"></div></dialog>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抢到优惠券后，订单去哪了？ · Kilsme 的博客</title>
+<meta name="description" content="从 Redis 预扣到 RocketMQ 异步下单，沿着一张优惠券梳理库存和订单的状态变化。">
+<meta name="author" content="Kilsme">
+<link rel="canonical" href="https://kilsme.github.io/posts/redis-order/">
+<meta property="og:site_name" content="Kilsme 的博客">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="article">
+<meta property="og:title" content="抢到优惠券后，订单去哪了？">
+<meta property="og:description" content="从 Redis 预扣到 RocketMQ 异步下单，沿着一张优惠券梳理库存和订单的状态变化。">
+<meta property="og:url" content="https://kilsme.github.io/posts/redis-order/">
+<meta property="og:image" content="https://kilsme.github.io/assets/lakeside.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
+<script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+
+<link rel="stylesheet" href="/style.css">
+<script defer src="/blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap topbar">
+<a class="logo" href="/" aria-label="Kilsme 首页"><img width="40" height="40" src="/assets/avatar.jpg" alt="">Kilsme</a>
+<nav id="nav" aria-label="站点导航"><a href="/">首页</a><a href="/archive/" aria-current="page">归档</a><a href="/projects/">项目</a><a href="/about/">关于</a></nav>
+<div class="tools">
+<button type="button" id="search" aria-label="搜索文章" aria-keyshortcuts="Control+k Meta+k" title="搜索文章 (Ctrl K)"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg></button>
+<a href="https://github.com/Kilsme" class="github-link" aria-label="在 GitHub 上查看 Kilsme" target="_blank" rel="noopener noreferrer" title="GitHub"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></a>
+<span class="divider"></span>
+<button type="button" id="theme" aria-label="切换深色模式"><svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.35a9.1 9.1 0 0 1-10.2-10.2 9.05 9.05 0 1 0 10.2 10.2Z"/></svg><svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5"/></svg></button>
+<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ico menu" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div></div></header>
+<main id="main">
+ <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>Kilsme-dianping</nav>
+ <article class="panel post">
+ <header><span class="category c2">后端开发</span><h1>抢到优惠券后，订单去哪了？</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a><div class="meta"><span><svg class="ico date" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.7"/><path d="M7.5 3v4m9-4v4M3 10h18"/></svg><time datetime="2026-12-15">2026.12.15</time></span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div></div></header>
+ <div class="cover lead-art" aria-hidden="true"><div class="art art-4"></div></div><div class="copy">
+<p>抢券接口已经返回订单号，立即去查 MySQL 却还没有记录。理解这个时间差，要先把「拿到购买资格」和「订单已经写入数据库」拆成两个时刻。</p>
+<h2>只剩最后一张券的时候</h2>
+<p>假设库存剩 1，两位用户几乎同时点下按钮。如果各自先查库存，再单独执行扣减，两个请求都可能看到 1。Kilsme-dianping 把检查库存、检查重复购买、扣减和记录用户放进同一个 Redis Lua 脚本。</p>
+<p>脚本成功时，Redis 已经为这个用户预留了一个名额。接下来服务生成订单号，把耗时更长的数据库写入交给消息消费者。</p>
+<h2>同一个订单号，两条消息</h2>
+<ul><li><code>seckill-order-topic</code> 用于异步创建订单，消费者把订单写进 MySQL。</li><li><code>order-timeout-topic</code> 是一条延迟消息，到期后检查订单是否仍在等待支付。</li></ul>
+<p>这就解释了开头的现象。接口可以先返回订单号，查询请求却可能跑在消息消费者前面。前端遇到这种短暂的空结果时，可以先展示「下单中」，稍后用同一个订单号再查。</p>
+<h2>两个需要归还库存的时刻</h2>
+<p>第一种发生在预扣之后。如果消息发送失败，项目设计里有 Redis 库存回滚步骤。第二种发生在订单创建之后。超时检查发现订单仍待支付时，流程将其取消，归还 MySQL 和 Redis 的库存，并移除用户的抢券标记。</p>
+<p>要验证第二条路径，不能只看库存有没有加一。还要看同一位用户能否再次参与，以及已经支付的订单收到延迟消息时会不会被误取消。</p>
+<h2>给这条链路加一组测试</h2>
+<p>我会用同一个订单号重复投递一次超时消息，再让支付回调和超时处理同时开始。检查的重点是最终只保留一个订单状态，库存最多归还一次。Lua 保证的是脚本内部操作的原子性，消息和数据库之间的行为仍需单独验证。</p>
+ <div class="tags"><span>Redis</span><span>Lua</span><span>RocketMQ</span></div><div class="source"><div><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>项目来源</div><a href="https://github.com/Kilsme/Kilsme-dianping/blob/master/README.md" class="" target="_blank" rel="noopener noreferrer">Kilsme / Kilsme-dianping / README.md</a></div>
+ </div></article>
+ <h2 class="related">继续阅读</h2><div class="rows"><a class="entry" href="/posts/rpc-java/" data-category="后端开发"><div class="cover thumb" aria-hidden="true"><div class="art art-1"></div></div><div class="entry-content"><h3>手写 RPC 框架，跟踪一次远程调用</h3><span>RPC-java　·　3 分钟阅读</span></div><span class="category c2">后端开发</span></a><a class="entry" href="/posts/chat-reconnect/" data-category="后端开发"><div class="cover thumb" aria-hidden="true"><div class="art art-3"></div></div><div class="entry-content"><h3>SSE 断开后，如何接着读完一轮对话</h3><span>TravelScope　·　3 分钟阅读</span></div><span class="category c2">后端开发</span></a></div></div></main>
+<footer><div class="wrap"><span>© 2026 Kilsme</span><span lang="en">Time allows no backtracking.</span><a href="https://github.com/Kilsme" class="" target="_blank" rel="noopener noreferrer"><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a></div></footer>
+<dialog id="finder" aria-label="搜索文章"><div class="find-input"><svg class="ico search" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/></svg><input id="query" autocomplete="off" inputmode="search" autofocus placeholder="搜索文章、标签或项目…" aria-label="搜索文章、标签或项目"><button type="button" id="dismiss" aria-label="关闭搜索"><svg class="ico close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div class="result-title" aria-live="polite"></div><div id="results"></div></dialog>
+</body></html>
