@@ -19,8 +19,8 @@
 <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
 <script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 
-<link rel="stylesheet" href="/style.css">
-<script defer src="/blog.js"></script>
+<link rel="stylesheet" href="/style.css?v=0249010561">
+<script defer src="/blog.js?v=dc5e3f560c" data-index="/search.json?v=872ed937f2"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -36,26 +36,28 @@
 </div></div></header>
 <main id="main">
  <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>GolangBasic</nav>
+ <div class="reading-progress" aria-hidden="true"></div>
  <article class="panel post">
  <header><span class="category c3">学习笔记</span><h1>Go 入门笔记：切片背后的数组</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a><div class="meta"><span><svg class="ico date" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.7"/><path d="M7.5 3v4m9-4v4M3 10h18"/></svg><time datetime="2026-12-15">2026.12.15</time></span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div></div></header>
- <div class="cover lead-art" aria-hidden="true"><div class="art art-2"></div></div><div class="copy">
+ <div class="cover lead-art" aria-hidden="true"><div class="art art-2"></div></div><div class="copy"><details class="toc"><summary><svg class="ico book" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4c3.5-.7 6.5-.2 9 1.7C14.5 3.8 17.5 3.3 21 4v15c-3.5-.7-6.5-.2-9 1.6C9.5 18.8 6.5 18.3 3 19ZM12 6v14"/></svg>文章目录<span>3 节</span></summary>
+ <nav aria-label="文章目录"><ol><li><a href="#section-1">长度和容量从哪里算起</a></li><li><a href="#section-2">容量足够时，追加会写回原数组</a></li><li><a href="#section-3">多写一个下标，限制可用容量</a></li></ol></nav></details>
 <p>读到 <code>tempList[1:2]</code> 时，可以先猜一下结果。数组里明明有四个元素，为什么这个表达式只选中一个？如果往选出来的切片里追加元素，原数组又会发生什么变化？</p>
 <p>下面三个片段都可以放进导入了 <code>fmt</code> 的 <code>main</code> 函数里分别运行。</p>
-<h2>长度和容量从哪里算起</h2>
+<h2 id="section-1" tabindex="-1">长度和容量从哪里算起</h2>
 <pre><code>letters := [4]string{"a", "b", "c", "d"}
 s := letters[1:2]
 fmt.Println(s, len(s), cap(s))
 // [b] 1 3</code></pre>
 <p>左端下标包含在内，右端下标排除在外，所以切片只有下标 1 对应的 <code>b</code>。这里的容量从 <code>b</code> 所在位置一直算到原数组末尾，依次有 b、c、d 三个位置。</p>
 <p>容量描述底层还有多少空间可用。直接读取 <code>s[1]</code> 依然会越界，因为当前长度只有 1。</p>
-<h2>容量足够时，追加会写回原数组</h2>
+<h2 id="section-2" tabindex="-1">容量足够时，追加会写回原数组</h2>
 <pre><code>letters := [4]string{"a", "b", "c", "d"}
 s := letters[1:2]
 s = append(s, "x")
 fmt.Println(s)       // [b x]
 fmt.Println(letters) // [a b x d]</code></pre>
 <p>追加一个元素后长度变成 2，原来的容量已经足够。切片沿用原数组，写入的新值恰好覆盖了原来的 <code>c</code>。如果另一个切片也能看到这个位置，它读到的值同样会变成 <code>x</code>。</p>
-<h2>多写一个下标，限制可用容量</h2>
+<h2 id="section-3" tabindex="-1">多写一个下标，限制可用容量</h2>
 <pre><code>letters := [4]string{"a", "b", "c", "d"}
 s := letters[1:2:2]
 s = append(s, "x")

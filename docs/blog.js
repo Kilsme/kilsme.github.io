@@ -2,8 +2,15 @@
 const find = s=>document.querySelector(s)
 const root=document.documentElement
 const theme=find('#theme')
+const hero=find('.hero-art')
+const dayImage=hero?.getAttribute('src')
+const searchUrl=document.currentScript?.dataset.index||'/search.json'
 function repaint(){
  const dark=root.dataset.theme==='dark'
+ if(hero){
+  const target=dark?hero.dataset.night:dayImage
+  if(hero.getAttribute('src')!==target)hero.src=target
+ }
  theme.setAttribute('aria-label',dark?'切换浅色模式':'切换深色模式')
  theme.title=theme.getAttribute('aria-label')
  find('[name="theme-color"]').content=dark?'#19263a':'#ffffff'
@@ -83,7 +90,7 @@ async function openSearch(){
  if(!index){
   statusLine.textContent='正在加载文章…'
   try{
-   const res=await fetch('/search.json')
+   const res=await fetch(searchUrl)
    if(!res.ok)throw Error()
    index=await res.json()
   }catch{
@@ -113,6 +120,22 @@ document.addEventListener('keydown',e=>{
   openSearch()
  }
 })
+const progress=find('.reading-progress')
+if(progress){
+ const article=find('.post')
+ const body=find('.post .copy')
+ const draw=()=>{
+  const end=body.getBoundingClientRect().bottom
+  const start=article.getBoundingClientRect().top
+  const ratio=Math.min(1,Math.max(0,-start/Math.max(1,end-start-innerHeight)))
+  progress.style.transform='scaleX('+ratio+')'
+ }
+ addEventListener('scroll',draw,{passive:true})
+ addEventListener('resize',draw)
+ addEventListener('pageshow',draw)
+ find('.toc')?.addEventListener('toggle',draw)
+ document.fonts.ready.then(draw)
+}
 document.querySelectorAll('pre').forEach(block=>{
  const btn=document.createElement('button')
  const ic=path=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`

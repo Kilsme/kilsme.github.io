@@ -1,10 +1,16 @@
 import {projects,posts} from './articles.mjs'
-import {writeFileSync,mkdirSync} from 'node:fs'
+import {writeFileSync,mkdirSync,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const gh='https://github.com/Kilsme'
 const origin='https://kilsme.github.io/'
 const links=[]
+const versioned=name=>'/'+name+'?v='+createHash('sha256').update(readFileSync('docs/'+name)).digest('hex').slice(0,10)
+const css=versioned('style.css')
+const script=versioned('blog.js')
+writeFileSync('docs/search.json',JSON.stringify(posts.map(p=>({link:archivePath(p),title:p.title,category:p.category,project:p.project,cover:p.cover,terms:[p.title,p.category,p.project,...p.tags,p.summary,p.body.replace(/<[^>]+>/g,' ')].join(' ').toLowerCase()}))))
+const searchUrl=versioned('search.json')
 const icons={
   search:'<circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.3 16.3 4.9 4.9"/>',
   github:'<path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>',
@@ -25,13 +31,34 @@ const book=`<svg class="pixel-book" viewBox="0 0 32 28" fill="none" shape-render
 const spark=`<svg class="spark" viewBox="0 0 50 46" shape-rendering="crispEdges" aria-hidden="true"><defs><path id="star" d="M11 0h4v7h3v3h7v5h-7v3h-3v7h-4v-7H8v-3H1v-5h7V7h3z"/></defs><g fill="#ffd64d" stroke="#9d611c" stroke-width="1.6" stroke-linejoin="round"><use href="#star" x="3" y="9"/><use href="#star" transform="translate(30 1) scale(.61)"/></g><path fill="white" d="M15 17h2v4h-4v-2h2zM34 28h3v5h5v3h-5v6h-3v-6h-5v-3h5z"/></svg>`
 const ext=(url,txt,cls='')=>`<a href="${url}" class="${cls}" target="_blank" rel="noopener noreferrer">${txt}</a>`
 const nav=[['','首页'],['archive/','归档'],['projects/','项目'],['about/','关于']]
-const archivePath=p=>`/posts/${p.id}/`
+function archivePath(p){return `/posts/${p.id}/`}
 const url=p=>gh+'/'+p.project+'/'+p.source
 const categories=['全部','AI Agent','后端开发','学习笔记']
 const minutes=p=>Math.ceil(p.body.replace(/<[^>]+>/g,'').length/350)
 const cover=(p,cls='')=>`<div class="cover ${cls}" aria-hidden="true"><div class="art art-${p.cover}"></div></div>`
 const badge=p=>`<span class="category c${categories.indexOf(p.category)}">${p.category}</span>`
 const tags=arr=>`<div class="tags">${arr.map(t=>`<span>${t}</span>`).join('')}</div>`
+const folder=`<svg viewBox="0 0 32 28" class="pixel-book" shape-rendering="crispEdges" aria-hidden="true"><path fill="#49354a" d="M1 3h13v2h3v2h13v4h2v5h-1v5h-1v4H0V5h1z"/><path fill="#ed9742" d="M2 5h11v2h3v2h12v3H5v9H2z"/><path fill="#fff9d8" d="M8 9h14v2h4v3H8z"/><path fill="#ffd257" d="M6 13h24v3h-1v5h-1v2H4v-5h1v-3h1z"/><path fill="#fff5a6" d="M6 13h24v2H6z"/></svg>`
+const repoIcons=[
+ `<path fill="#223e64" d="M12 0h8v3h4v2h3v3h2v4h2v9h-2v4h-3v3h-4v2H10v-2H6v-3H3v-4H1v-9h2V8h2V5h3V3h4z"/><path fill="#ffc15a" d="M9 5h14v2h2v2h2v4h2v7h-2v4h-3v2h-3v2H11v-2H8v-2H5v-4H3v-7h2V9h2V7h2z"/><path fill="#225492" d="M12 7h8v2h4v3h2v9h-2v2h-4v2h-8v-2H8v-2H6v-9h2V9h4z"/><path fill="#8be8f5" d="M12 9h8v2h3v2h1v7h-2v2H10v-2H8v-7h1v-2h3z"/><path fill="#fe555a" d="M21 10v5h-2v3h-6v-4h3v-2h3v-2z"/><path fill="#fff" d="M11 23v-5h2v-3h5v4h-2v2h-3v2z"/><path fill="#263859" d="M15 15h3v3h-3z"/>`,
+ `<path fill="#303354" d="M3 4h26v2h2v20h-2v2H3v-2H1V6h2z"/><path fill="#9682dc" d="M3 6h26v9H3zm0 11h26v9H3z"/><path fill="#c7c2ff" d="M3 6h26v2H3zm0 11h26v2H3z"/><path fill="#353763" d="M5 9h22v5H5zm0 11h22v5H5z"/><path fill="#65f3d1" d="M7 10h3v3H7zm0 11h3v3H7z"/><path fill="#faba76" d="M12 10h2v3h-2zm0 11h2v3h-2z"/><path fill="#949bca" d="M19 11h6v1h-6zm0 11h6v1h-6z"/>`
+]
+function pinned(p,k){
+ const notes=posts.filter(post=>post.project===p.name)
+ return `<article class="panel pinned"><div class="repo-name"><svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${repoIcons[k]}</svg><h3>${p.name}</h3>${ext(gh+'/'+p.name,i('github')+'源码')}</div>
+ <p>${p.desc}</p><div class="repo-reading">${notes.map(note=>`<a href="${archivePath(note)}">${i('book')}${note.title}</a>`).join('')}</div></article>`
+}
+function articleText(p){
+ const contents=[]
+ const body=p.body.replace(/<h2>(.*?)<\/h2>/g,(_,title)=>{
+  const id='section-'+(contents.length+1)
+  contents.push(`<li><a href="#${id}">${title}</a></li>`)
+  return `<h2 id="${id}" tabindex="-1">${title}</h2>`
+ })
+ if(!contents.length)return body
+ return `<details class="toc"><summary>${i('book')}文章目录<span>${contents.length} 节</span></summary>
+ <nav aria-label="文章目录"><ol>${contents.join('')}</ol></nav></details>${body}`
+}
 const chips=()=>`<div class="filters" role="group" aria-label="筛选文章">${categories.map((c,k)=>`<button type="button" data-filter="${c}" aria-pressed="${!k}">${c}</button>`).join('')}</div>`
 const meta=p=>`<div class="meta"><span>${i('date')}<time datetime="${p.date}">${p.date.replaceAll('-','.')}</time></span><span>${i('time')}${minutes(p)} 分钟阅读</span></div>`
 function card(p){return `<article data-category="${p.category}"><a class="card" href="${archivePath(p)}">
@@ -65,8 +92,8 @@ function page(path,title,description,body,tab=path){
 <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
 <script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 ${path?'':'<link rel="preload" href="/assets/jersey.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/assets/lakeside.webp" as="image">'}
-<link rel="stylesheet" href="/style.css">
-<script defer src="/blog.js"></script>
+<link rel="stylesheet" href="${css}">
+<script defer src="${script}" data-index="${searchUrl}"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -87,7 +114,8 @@ ${path?'':'<link rel="preload" href="/assets/jersey.ttf" as="font" type="font/tt
 }
 page('','Kilsme 的博客','记录后端开发、AI Agent 和开源项目的学习笔记。分享 TravelScope、RPC-java 与 Go 的实践。',`
 <section class="hero">
-<img class="hero-art" alt="" src="/assets/lakeside.webp" width="2172" height="724" fetchpriority="high">
+<img class="hero-art" alt="" src="/assets/lakeside.webp" data-night="/assets/lakeside-night.webp" width="2172" height="724" fetchpriority="high">
+<div class="reflections" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
 <div class="wrap intro">
 <h1 lang="en">Hi, I'm Kilsme${spark}</h1>
 <p class="signature" lang="en">Time allows no backtracking.<span aria-hidden="true"></span></p>
@@ -97,6 +125,10 @@ page('','Kilsme 的博客','记录后端开发、AI Agent 和开源项目的学�
 <section class="wrap articles" aria-labelledby="latest">
 <div class="section-head"><h2 id="latest">${book}最新文章</h2>${chips()}</div>
 <div class="grid">${posts.map(card).join('')}</div>
+</section>
+<section class="wrap featured" aria-labelledby="featured">
+<div class="section-head"><h2 id="featured">${folder}置顶项目</h2><a href="/projects/">全部项目</a></div>
+<div class="featured-grid">${projects.slice(0,2).map(pinned).join('')}</div>
 </section>`)
 page('archive/','文章归档','浏览 Kilsme 的全部开发文章，按类别筛选技术笔记。',`
 <section class="wrap narrow listing"><div class="section-head"><h1>${book}文章归档</h1>${chips()}</div>
@@ -120,14 +152,14 @@ for(const p of posts){
  const related=posts.filter(x=>x!==p).sort((a,b)=>Number(b.project===p.project)-Number(a.project===p.project)||Number(b.category===p.category)-Number(a.category===p.category)).slice(0,2)
  page(archivePath(p).slice(1),p.title,p.summary,`
  <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>${p.project}</nav>
+ <div class="reading-progress" aria-hidden="true"></div>
  <article class="panel post">
  <header>${badge(p)}<h1>${p.title}</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a>${meta(p)}</div></header>
- ${cover(p,'lead-art')}<div class="copy">${p.body}
+ ${cover(p,'lead-art')}<div class="copy">${articleText(p)}
  ${tags(p.tags)}<div class="source"><div>${i('github')}项目来源</div>${ext(url(p),'Kilsme / '+p.project+' / '+p.source.split('/').at(-1))}</div>
  </div></article>
  <h2 class="related">继续阅读</h2><div class="rows">${related.map(row).join('')}</div></div>`,'archive/')
 }
-writeFileSync('docs/search.json',JSON.stringify(posts.map(p=>({link:archivePath(p),title:p.title,category:p.category,project:p.project,cover:p.cover,terms:[p.title,p.category,p.project,...p.tags,p.summary,p.body.replace(/<[^>]+>/g,' ')].join(' ').toLowerCase()}))))
 writeFileSync('docs/.nojekyll','')
 writeFileSync('docs/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}sitemap.xml\n`)
 writeFileSync('docs/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
@@ -138,7 +170,7 @@ ${links.map(link=>`  <url><loc>${link}</loc></url>`).join('\n')}
 writeFileSync('docs/404.html',`<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>页面未找到 · Kilsme 的博客</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css">
+<meta name="robots" content="noindex"><link rel="stylesheet" href="${css}">
 <link rel="icon" href="/assets/avatar.jpg"></head><body>
 <main><section class="wrap narrow listing"><div class="panel"><div class="portrait">
 <img src="/assets/avatar.jpg" width="92" height="92" alt=""><div><h1>404</h1><p>没有找到这个页面</p></div></div>

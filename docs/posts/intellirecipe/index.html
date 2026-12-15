@@ -19,8 +19,8 @@
 <link rel="icon" type="image/jpeg" href="/assets/avatar.jpg">
 <script>try{if(localStorage.getItem('kilsme-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 
-<link rel="stylesheet" href="/style.css">
-<script defer src="/blog.js"></script>
+<link rel="stylesheet" href="/style.css?v=0249010561">
+<script defer src="/blog.js?v=dc5e3f560c" data-index="/search.json?v=872ed937f2"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -36,19 +36,21 @@
 </div></div></header>
 <main id="main">
  <div class="wrap reading"><nav class="crumb" aria-label="当前位置"><a href="/">首页</a><span>/</span><a href="/archive/">文章归档</a><span>/</span>IntelliRecipe</nav>
+ <div class="reading-progress" aria-hidden="true"></div>
  <article class="panel post">
  <header><span class="category c1">AI Agent</span><h1>智能菜谱如何读懂冰箱里的库存</h1><div class="post-info"><a href="/about/"><img src="/assets/avatar.jpg" width="28" height="28" alt="">Kilsme</a><div class="meta"><span><svg class="ico date" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.7"/><path d="M7.5 3v4m9-4v4M3 10h18"/></svg><time datetime="2026-12-15">2026.12.15</time></span><span><svg class="ico time" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 分钟阅读</span></div></div></header>
- <div class="cover lead-art" aria-hidden="true"><div class="art art-5"></div></div><div class="copy">
+ <div class="cover lead-art" aria-hidden="true"><div class="art art-5"></div></div><div class="copy"><details class="toc"><summary><svg class="ico book" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4c3.5-.7 6.5-.2 9 1.7C14.5 3.8 17.5 3.3 21 4v15c-3.5-.7-6.5-.2-9 1.6C9.5 18.8 6.5 18.3 3 19ZM12 6v14"/></svg>文章目录<span>3 节</span></summary>
+ <nav aria-label="文章目录"><ol><li><a href="#section-1">生成前先检索两类资料</a></li><li><a href="#section-2">从菜谱草案到食材记录</a></li><li><a href="#section-3">决定开做时再核对一次</a></li></ol></nav></details>
 <p>冰箱里有一颗番茄和两个鸡蛋。输入「想做一顿简单的晚饭」，模型很容易写出一份做法。可当菜谱写的是「西红柿」，冰箱里登记的是「番茄」，程序该不该把它加入购物清单？</p>
 <p>这个例子里，文字读起来毫无障碍。真正需要处理的是，推荐、购物车和冰箱能否认出同一种食材。</p>
-<h2>生成前先检索两类资料</h2>
+<h2 id="section-1" tabindex="-1">生成前先检索两类资料</h2>
 <p>IntelliRecipe 的入口 <code>RecipeController.generate</code> 接收用餐时段和本次需求。<code>SmartRecipeService</code> 结合用户画像构造查询，分别交给两个检索服务。</p>
 <ul><li><code>RedisPdfVectorService</code> 在菜谱资料中找相关片段，为食材搭配和做法提供参考。</li><li><code>LocalUserVectorService</code> 检索用户历史行为，补充这个人以往的选择。</li></ul>
 <p>两种资料回答的问题不同。一种提供「这道菜通常怎么做」，另一种提供「这位用户过去偏爱什么」。把它们分开，也便于检查某次推荐究竟受到了哪部分信息的影响。</p>
-<h2>从菜谱草案到食材记录</h2>
+<h2 id="section-2" tabindex="-1">从菜谱草案到食材记录</h2>
 <p>模型服务给出标题、风味和步骤。业务层再结合食材字典与用户的饮食约束整理出结构化菜谱，保存到 MySQL。食材字典为后续查询提供了统一的候选范围。</p>
 <p>回到番茄的例子，一条有用的验收用例是给同一种食材准备两种叫法，检查进入库存比较的记录是否指向同一个条目。这个测试能把文字生成质量和食材匹配质量分开看。</p>
-<h2>决定开做时再核对一次</h2>
+<h2 id="section-3" tabindex="-1">决定开做时再核对一次</h2>
 <p>用户打开菜谱时，<code>/use/check</code> 先检查缺料。缺少的食材可以通过 <code>/use/add-missing</code> 放进购物车。真正选择使用菜谱时，<code>/use</code> 会再次校验库存，通过后才扣减并登记使用行为。</p>
 <p>两次检查之间可能隔着一整个下午。午餐用掉了最后一颗鸡蛋，晚餐页面上早些时候显示的库存就已经过期。把最终检查留在扣减前，能让菜谱跟上冰箱里的变化。</p>
  <div class="tags"><span>RAG</span><span>LangChain4j</span><span>Spring Boot</span></div><div class="source"><div><svg class="ico github" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56l-.02-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.97.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.3 5.72.41.36.78 1.07.78 2.15l-.02 3.17c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>项目来源</div><a href="https://github.com/Kilsme/IntelliRecipe/blob/master/README.md" class="" target="_blank" rel="noopener noreferrer">Kilsme / IntelliRecipe / README.md</a></div>
