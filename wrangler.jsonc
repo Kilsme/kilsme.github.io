@@ -1,0 +1,14 @@
+{
+  "name": "kilsme-journal-api",
+  "main": "backend/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kilsme-journal",
+      "database_id": "1be5755f-eea1-4c6a-84e3-2edbf0ef104c"
+    }
+  ]
+}

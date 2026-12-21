@@ -32,7 +32,7 @@ document.addEventListener('click',e=>{if(!toggle.contains(e.target))menu(false)}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){menu(false);toggle.focus()}
 })
-const filters=Array.from(document.querySelectorAll('[data-filter]'))
+let filters=[]
 function showCategory(name){
  filters.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===name)))
  document.querySelectorAll('[data-category]').forEach(el=>{
@@ -45,17 +45,20 @@ function showCategory(name){
   label.hidden=rows.hidden=count===0
  })
 }
-if(filters.length){
+function setupFilters(){
+ filters=Array.from(document.querySelectorAll('[data-filter]'))
+ if(!filters.length)return
  const selected=new URL(location.href).searchParams.get('category')
  if(filters.some(b=>b.dataset.filter===selected))showCategory(selected)
- filters.forEach(b=>b.addEventListener('click',()=>{
+ filters.forEach(b=>b.onclick=()=>{
   showCategory(b.dataset.filter)
   const url=new URL(location.href)
   if(b===filters[0])url.searchParams.delete('category')
   else url.searchParams.set('category',b.dataset.filter)
   history.replaceState(null,'',url)
- }))
+ })
 }
+setupFilters()
 const dialog=find('#finder'),query=find('#query'),statusLine=find('.result-title'),results=find('#results')
 let index
 function updateSearch(){
@@ -115,6 +118,7 @@ results.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'){e.preventDefault();(e.target.previousElementSibling||query).focus()}
 })
 document.addEventListener('keydown',e=>{
+ if(e.target.matches('textarea,input,select,[contenteditable]')||find('#identity')?.open)return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!dialog.open){
   e.preventDefault()
   openSearch()
@@ -136,7 +140,8 @@ if(progress){
  find('.toc')?.addEventListener('toggle',draw)
  document.fonts.ready.then(draw)
 }
-document.querySelectorAll('pre').forEach(block=>{
+function copyButtons(){
+document.querySelectorAll('pre:has(code):not(:has(.code-copy))').forEach(block=>{
  const btn=document.createElement('button')
  const ic=path=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
  const normal=ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5c0-1 0-2-2-2H5c-1 0-2 1-2 2v8c0 2 1 2 2 2"/>')
@@ -166,3 +171,5 @@ document.querySelectorAll('pre').forEach(block=>{
  })
  block.append(btn)
 })
+}
+copyButtons()
