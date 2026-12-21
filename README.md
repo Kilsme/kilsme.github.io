@@ -31,6 +31,6 @@
 
 页面布局和交互在 `docs/style.css`、`docs/blog.js`、`docs/journal.css` 和 `docs/journal.js` 中。字体 DM Sans 和 Jersey 10 的许可文本位于 `docs/assets/`，Marked 和 DOMPurify 的许可文本位于 `docs/vendor/`。
 
-后台入口为 `backend/worker.mjs`。用 Node.js 24 执行 `node --test backend/test.mjs` 可通过内存 SQLite 和模拟 GitHub 身份进行权限测试。用 Wrangler 4 执行 `wrangler deploy` 更新 Worker。`backend/schema.sql` 为幂等建表脚本，`backend/origin.txt` 保存公开接口地址。GitHub 登录应用的回调为 `https://kilsme.github.io/authorize/`。在 Worker 的加密变量里设置 `GH_CLIENT` 和 `GH_SECRET`，请勿提交密钥或写入前端。
+后台入口为 `backend/worker.mjs`。用 Node.js 24 执行 `node --test backend/test.mjs` 可通过内存 SQLite 和模拟 GitHub 身份进行权限测试。用 Wrangler 4 执行 `wrangler deploy` 更新 Worker。`backend/schema.sql` 为幂等建表脚本，`backend/origin.txt` 保存公开接口地址。GitHub 登录应用的回调为 `https://kilsme.github.io/`。在 Worker 的加密变量里设置 `GH_CLIENT` 和 `GH_SECRET`，请勿提交密钥或写入前端。
 
 </details>

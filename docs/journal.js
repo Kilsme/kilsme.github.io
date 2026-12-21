@@ -41,22 +41,23 @@ async function request(url,body,method=body?'POST':'GET'){
 }
 const base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
 async function login(){
- const {client}=await request('/config')
+ const {client,callback:route}=await request('/config')
+ const callbackPath=route==='/'?'/':'/authorize/'
  if(!client)throw Error('GitHub 登录应用尚未开通。')
  const state=base64(crypto.getRandomValues(new Uint8Array(32)))
  const verifier=base64(crypto.getRandomValues(new Uint8Array(48)))
  const challenge=base64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)))
- sessionStorage.setItem('lake-login',JSON.stringify({state,verifier,path:location.pathname+location.search+location.hash,time:Date.now()}))
- location.assign('https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id:client,redirect_uri:location.origin+'/authorize/',state,code_challenge:challenge,code_challenge_method:'S256'}))
+ sessionStorage.setItem('lake-login',JSON.stringify({state,verifier,callbackPath,path:location.pathname+location.search+location.hash,time:Date.now()}))
+ location.assign('https://github.com/login/oauth/authorize?'+new URLSearchParams({client_id:client,redirect_uri:location.origin+callbackPath,state,code_challenge:challenge,code_challenge_method:'S256'}))
 }
 async function callback(){
- history.replaceState(null,'','/authorize/')
+ history.replaceState(null,'',location.pathname)
  try{
   const context=JSON.parse(sessionStorage.getItem('lake-login')||'null')
   sessionStorage.removeItem('lake-login')
   if(params.has('error'))throw Error('你取消了 GitHub 授权。')
   if(!context||!context.state||params.get('state')!==context.state||!params.get('code')||Date.now()-context.time>600000)throw Error('本次登录已失效，请从博客重新登录。')
-  const result=await request('/auth',{code:params.get('code'),verifier:context.verifier})
+  const result=await request('/auth',{code:params.get('code'),verifier:context.verifier,callback:context.callbackPath})
   sessionStorage.setItem(key,result.token)
   const dest=new URL(context.path,location.origin)
   location.replace(dest.origin===location.origin?dest.href:'/')
@@ -366,6 +367,9 @@ function editor(item,original,localOnly=false){
  }
 }
 async function start(){
+ if(location.pathname==='/'&&(params.has('code')||params.has('error'))&&params.has('state')){
+  q('#main').innerHTML='<section class="wrap narrow listing"><div id="callback" class="panel box" role="status">正在验证 GitHub 身份…</div></section>'
+ }
  if(q('#callback'))return callback()
  const button=q('#account')
  const config=api?request('/config').catch(()=>null):null

@@ -39,7 +39,7 @@ async function github(env,data){
  requireThat(/^[\w.-]{43,128}$/.test(verifier),400,'登录验证无效。')
  const headers={Accept:'application/json','User-Agent':'Kilsme-Journal'}
  const response=await fetch('https://github.com/login/oauth/access_token',{
-  method:'POST',headers,body:new URLSearchParams({client_id:env.GH_CLIENT,client_secret:env.GH_SECRET,code,code_verifier:verifier,redirect_uri:ORIGIN+'/authorize/'})
+  method:'POST',headers,body:new URLSearchParams({client_id:env.GH_CLIENT,client_secret:env.GH_SECRET,code,code_verifier:verifier,redirect_uri:ORIGIN+(data.callback==='/'?'/':'/authorize/')})
  })
  requireThat(response.ok,502,'GitHub 暂时无法处理登录。')
  const {access_token}=await response.json()
@@ -68,7 +68,7 @@ async function route(req,env){
  const id=url.searchParams.get('id')
  const thread=id||''
  const threadExists=async()=>thread==='guestbook'||originals.has(thread)||!!await first('SELECT id FROM drafts WHERE id=? AND snapshot IS NOT NULL',thread)
- if(path==='GET /config')return {client:env.GH_SECRET?env.GH_CLIENT:null}
+ if(path==='GET /config')return {client:env.GH_SECRET?env.GH_CLIENT:null,callback:env.GH_CALLBACK==='/'?'/':'/authorize/'}
  if(path==='POST /auth'){
   const u=await github(env,data)
   const token=toHex(crypto.getRandomValues(new Uint8Array(32)))

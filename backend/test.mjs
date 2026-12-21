@@ -29,14 +29,14 @@ test('sign in, guest access, editorial collaboration, publication and moderation
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   if(url==='https://github.com/login/oauth/access_token'){
    assert.equal(options.body.get('code_verifier'),'x'.repeat(64))
-   assert.equal(options.body.get('redirect_uri'),origin+'/authorize/')
+   assert.equal(options.body.get('redirect_uri'),origin+(id===230324977?'/':'/authorize/'))
    return Response.json({access_token:'test-only'})
   }
   if(url==='https://api.github.com/users/contributor')return Response.json({id:200})
   assert.equal(url,'https://api.github.com/user')
   return Response.json({id,login:logins[id]})
  })
- const auth=uid=>{id=uid;return call('auth',null,{code:'code',verifier:'x'.repeat(64)})}
+ const auth=uid=>{id=uid;return call('auth',null,{code:'code',verifier:'x'.repeat(64),callback:uid===230324977?'/':'/authorize/'})}
  const {token:a,user}=await auth(230324977)
  assert.equal(user.role,'owner')
  const {token:b}=await auth(100)
